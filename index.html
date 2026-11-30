@@ -2,215 +2,807 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KovaStore — Private Gateway</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KovaStore — AM Premium Private Gateway</title>
   <style>
     :root {
-      --bg: #090d16;
-      --card: #111827;
-      --border: #1f2937;
+      --bg-deep: #050811;
+      --card-bg: rgba(13, 19, 36, 0.78);
+      --surface: rgba(8, 12, 24, 0.85);
+      --border: rgba(56, 189, 248, 0.18);
       --primary: #38bdf8;
-      --primary-hover: #0284c7;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --secondary: #818cf8;
+      --accent: #c084fc;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      background: radial-gradient(circle at top, #0f172a, var(--bg));
+      background-color: var(--bg-deep);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
     }
-    .container {
+
+    /* Background Canvas & Ambient Nebula Orbs */
+    #spaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.42;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #0284c7, transparent 70%);
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #6366f1, transparent 70%);
+      bottom: -80px;
+      right: -60px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, #a855f7, transparent 70%);
+      top: 45%;
+      left: 55%;
+      opacity: 0.22;
+      animation-duration: 18s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.08); }
+      100% { transform: translate(-18px, 22px) scale(0.95); }
+    }
+
+    /* Animated Glowing Card Wrapper */
+    .card-shell {
+      position: relative;
+      z-index: 2;
       width: 100%;
       max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border-radius: 24px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.55), rgba(129, 140, 248, 0.25), rgba(192, 132, 252, 0.55));
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.75),
+        0 0 35px rgba(56, 189, 248, 0.14);
+      animation: cardEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .top-bar {
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+
+    .container {
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 22.5px;
+      padding: 24px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.9), transparent);
+      animation: topBeam 5s ease-in-out infinite;
+    }
+
+    @keyframes topBeam {
+      0%, 100% { left: -60%; }
+      50% { left: 100%; }
+    }
+
+    /* KovaStore Top Brand Bar */
+    .brand-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
     }
-    .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--primary);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .lock-btn {
-      background: #0b1120;
-      border: 1px solid var(--border);
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.22); }
+      50% { box-shadow: 0 0 22px rgba(56, 189, 248, 0.5); }
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffffff, #38bdf8, #c084fc, #ffffff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 4s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 200% center; }
+    }
+
+    .brand-sub {
+      font-size: 10px;
       color: var(--muted);
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 1px;
     }
-    .header { text-align: center; margin-bottom: 20px; }
-    h1 { font-size: 20px; font-weight: 700; }
-    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .tabs {
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: blinkDot 1.8s infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .lock-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lock-btn:active { transform: scale(0.95); }
+
+    /* Lock Screen Hero */
+    .vault-hero {
+      text-align: center;
+      margin: 6px 0 22px;
+    }
+
+    .vault-shield {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: floatShield 3.5s ease-in-out infinite;
+    }
+
+    @keyframes floatShield {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+
+    .hero-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    /* Animated Sliding Tabs */
+    .tabs-wrapper {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #0b1120;
+      background: var(--surface);
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 13px;
       margin-bottom: 20px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(148, 163, 184, 0.14);
     }
-    .tab {
+
+    .tab-glider {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border-radius: 10px;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+      z-index: 1;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px;
-      font-size: 13px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .tab-btn.active {
+      color: #050811;
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      animation: panelFade 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    label {
+      font-size: 12.5px;
       font-weight: 600;
-      border-radius: 8px;
+      color: #cbd5e1;
+    }
+
+    .mini-action {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
       cursor: pointer;
       transition: 0.2s;
     }
-    .tab.active { background: var(--primary); color: #090d16; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .input-wrap { position: relative; margin-bottom: 14px; }
-    .input-wrap input { margin-bottom: 0; padding-right: 54px; }
+
+    .mini-action:active { transform: scale(0.94); }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .input-wrap input {
+      padding-right: 64px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+      background: rgba(10, 15, 30, 0.95);
+    }
+
+    textarea {
+      resize: none;
+      line-height: 1.45;
+      margin-bottom: 15px;
+    }
+
     .toggle-pass {
       position: absolute;
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
-      background: transparent;
+      background: rgba(56, 189, 248, 0.12);
       border: none;
       color: var(--primary);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    input, textarea {
-      width: 100%;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 14px;
-      outline: none;
-    }
-    input:focus, textarea:focus { border-color: var(--primary); }
-    button.submit-btn {
-      width: 100%;
-      background: var(--primary);
-      color: #090d16;
-      border: none;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
+      font-size: 11px;
       font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
       cursor: pointer;
-      transition: 0.2s;
     }
-    button.submit-btn:hover { background: var(--primary-hover); color: #fff; }
-    button.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Futuristic Primary Button */
+    .submit-btn {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      color: #050811;
+      border: none;
+      padding: 13.5px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      animation: btnShine 3.5s infinite;
+    }
+
+    @keyframes btnShine {
+      0%, 65% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(5, 8, 17, 0.25);
+      border-top-color: #050811;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Result Notification Box */
     .result {
       margin-top: 16px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
       line-height: 1.5;
       display: none;
       word-break: break-word;
+      animation: popAlert 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
+    @keyframes popAlert {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .result.ok {
       display: block;
       background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(16, 185, 129, 0.38);
       color: #6ee7b7;
     }
+
     .result.err {
       display: block;
       background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 1px solid rgba(239, 68, 68, 0.38);
       color: #fca5a5;
     }
+
+    /* Step Guide Strip */
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .step-item {
+      background: rgba(8, 12, 24, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .step-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .step-txt {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
     .footer {
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      margin-top: 20px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
+      margin-top: 16px;
+      letter-spacing: 0.3px;
     }
-    .hidden { display: none !important; }
+
+    .footer span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
-  <div class="container" id="lockScreen">
-    <div class="header">
-      <span class="badge" style="margin-bottom: 10px;">PRIVATE ACCESS</span>
-      <h1>KovaStore Lock</h1>
-      <p class="sub">Masukkan kunci akses pribadi untuk membuka generator</p>
-    </div>
+  <canvas id="spaceCanvas"></canvas>
+  <div class="cyber-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
-    <label for="pinInput">Kunci Akses (Secret Key)</label>
-    <div class="input-wrap">
-      <input type="password" id="pinInput" placeholder="Masukkan kunci rahasia..." onkeydown="if(event.key==='Enter') unlockGateway()" />
-      <button type="button" class="toggle-pass" onclick="togglePin()">Lihat</button>
+  <!-- LOCK SCREEN -->
+  <div class="card-shell" id="lockShell">
+    <div class="container" id="lockScreen">
+      <div class="brand-bar">
+        <div class="brand-logo">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">KOVASTORE</div>
+            <div class="brand-sub">Private Security Node</div>
+          </div>
+        </div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          LOCKED
+        </div>
+      </div>
+
+      <div class="vault-hero">
+        <div class="vault-shield">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 class="hero-title">Gerbang Akses Pribadi</h1>
+        <p class="hero-desc">Masukkan kunci rahasia owner untuk membuka panel AM Premium KovaStore</p>
+      </div>
+
+      <div class="label-row">
+        <label for="pinInput">Kunci Akses (Secret Key)</label>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="pinInput" placeholder="Masukkan kunci rahasia..." onkeydown="if(event.key==='Enter') unlockGateway()" />
+        <button type="button" class="toggle-pass" onclick="togglePin()">Lihat</button>
+      </div>
+
+      <button class="submit-btn" id="btnUnlock" onclick="unlockGateway()">
+        <span>Buka Gerbang KovaStore</span>
+      </button>
+
+      <div id="lockResult" class="result"></div>
+
+      <div class="footer">Protected by <span>KovaStore</span> Serverless Firewall</div>
     </div>
-    <button class="submit-btn" id="btnUnlock" onclick="unlockGateway()">Buka Akses</button>
-    <div id="lockResult" class="result"></div>
-    <div class="footer">Restricted to Owner Only</div>
   </div>
 
-  <div class="container hidden" id="appScreen">
-    <div class="top-bar">
-      <span class="badge">KOVASTORE GATEWAY</span>
-      <button type="button" class="lock-btn" onclick="lockGateway()">Kunci Web</button>
+  <!-- MAIN APP SCREEN -->
+  <div class="card-shell hidden" id="appShell">
+    <div class="container" id="appScreen">
+      <div class="brand-bar">
+        <div class="brand-logo">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">KOVASTORE</div>
+            <div class="brand-sub">AM Premium Generator</div>
+          </div>
+        </div>
+        <button type="button" class="lock-btn" onclick="lockGateway()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Kunci
+        </button>
+      </div>
+
+      <div class="tabs-wrapper">
+        <div class="tab-glider" id="tabGlider"></div>
+        <button class="tab-btn active" id="tabBtnSend" onclick="switchTab('send', 0)">1. Kirim Link</button>
+        <button class="tab-btn" id="tabBtnVerify" onclick="switchTab('verify', 1)">2. Verifikasi Link</button>
+      </div>
+
+      <!-- PANEL 1: SEND LINK -->
+      <div id="panel-send" class="panel active">
+        <div class="label-row">
+          <label for="emailInput">Alamat Email Target</label>
+          <button type="button" class="mini-action" onclick="clearField('emailInput')">Hapus</button>
+        </div>
+        <div class="input-wrap" style="margin-bottom: 15px;">
+          <input type="email" id="emailInput" style="padding-right: 14px;" placeholder="contoh@gmail.com" autocomplete="off" />
+        </div>
+        <button class="submit-btn" id="btnSend" onclick="sendMagicLink()">
+          <span>Kirim Magic Link</span>
+        </button>
+      </div>
+
+      <!-- PANEL 2: VERIFY LINK -->
+      <div id="panel-verify" class="panel">
+        <div class="label-row">
+          <label for="verifyEmailInput">Alamat Email</label>
+        </div>
+        <div class="input-wrap" style="margin-bottom: 12px;">
+          <input type="email" id="verifyEmailInput" style="padding-right: 14px;" placeholder="contoh@gmail.com" autocomplete="off" />
+        </div>
+
+        <div class="label-row">
+          <label for="linkInput">Magic Link dari Gmail</label>
+          <button type="button" class="mini-action" onclick="pasteMagicLink()">Tempel</button>
+        </div>
+        <textarea id="linkInput" rows="3" placeholder="Tempel tautan magic link di sini..."></textarea>
+
+        <button class="submit-btn" id="btnVerify" onclick="verifyMagicLink()">
+          <span>Verifikasi & Aktifkan</span>
+        </button>
+      </div>
+
+      <div id="resultBox" class="result"></div>
+
+      <div class="steps-strip">
+        <div class="step-item">
+          <span class="step-num">STEP 01</span>
+          <span class="step-txt">Kirim Email</span>
+        </div>
+        <div class="step-item">
+          <span class="step-num">STEP 02</span>
+          <span class="step-txt">Salin Link</span>
+        </div>
+        <div class="step-item">
+          <span class="step-num">STEP 03</span>
+          <span class="step-txt">Verifikasi</span>
+        </div>
+      </div>
+
+      <div class="footer">Powered by <span>KovaStore</span> Private API Gateway</div>
     </div>
-
-    <div class="header">
-      <h1>AM Premium Generator</h1>
-      <p class="sub">Kirim & verifikasi magic link langsung lewat server pribadi</p>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('send', this)">1. Kirim Link</button>
-      <button class="tab" onclick="switchTab('verify', this)">2. Verifikasi Link</button>
-    </div>
-
-    <div id="panel-send" class="panel active">
-      <label for="emailInput">Alamat Email Target</label>
-      <input type="email" id="emailInput" placeholder="contoh@gmail.com" autocomplete="off" />
-      <button class="submit-btn" id="btnSend" onclick="sendMagicLink()">Kirim Magic Link</button>
-    </div>
-
-    <div id="panel-verify" class="panel">
-      <label for="verifyEmailInput">Alamat Email</label>
-      <input type="email" id="verifyEmailInput" placeholder="contoh@gmail.com" autocomplete="off" />
-      <label for="linkInput">Tempel Magic Link dari Email</label>
-      <textarea id="linkInput" rows="3" placeholder="https://..."></textarea>
-      <button class="submit-btn" id="btnVerify" onclick="verifyMagicLink()">Verifikasi & Aktifkan</button>
-    </div>
-
-    <div id="resultBox" class="result"></div>
-
-    <div class="footer">Powered by KovaStore Private API</div>
   </div>
 
   <script>
+    /* =========================================
+       1. COSMIC STARFIELD & METEOR ANIMATION
+       ========================================= */
+    (function initSpaceCanvas() {
+      const canvas = document.getElementById("spaceCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, stars = [], meteors = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < 65; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.4 + 0.3,
+          alpha: Math.random(),
+          speed: (Math.random() * 0.015) + 0.005,
+          drift: (Math.random() * 0.15) + 0.03
+        });
+      }
+
+      function spawnMeteor() {
+        if (meteors.length < 2 && Math.random() < 0.012) {
+          meteors.push({
+            x: Math.random() * w * 1.2,
+            y: -20,
+            len: Math.random() * 75 + 45,
+            speed: Math.random() * 6 + 5,
+            alpha: 1
+          });
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+
+        for (let s of stars) {
+          s.alpha += s.speed;
+          if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+          s.y -= s.drift;
+          if (s.y < 0) {
+            s.y = h;
+            s.x = Math.random() * w;
+          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(186, 230, 253, ${Math.max(0.1, Math.min(0.95, s.alpha))})`;
+          ctx.fill();
+        }
+
+        spawnMeteor();
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          let m = meteors[i];
+          m.x -= m.speed;
+          m.y += m.speed * 0.85;
+          m.alpha -= 0.016;
+
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x + m.len, m.y - m.len * 0.85);
+          grad.addColorStop(0, `rgba(56, 189, 248, ${m.alpha})`);
+          grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x + m.len, m.y - m.len * 0.85);
+          ctx.stroke();
+
+          if (m.alpha <= 0 || m.y > h + 50) meteors.splice(i, 1);
+        }
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    /* =========================================
+       2. KOVASTORE GATEWAY & AUTH LOGIC
+       ========================================= */
     let activePin = "";
 
     window.addEventListener("DOMContentLoaded", async () => {
@@ -238,24 +830,31 @@
       const btn = document.querySelector(".toggle-pass");
       if (inp.type === "password") {
         inp.type = "text";
-        btn.textContent = "Sembunyi";
+        btn.textContent = "Tutup";
       } else {
         inp.type = "password";
         btn.textContent = "Lihat";
       }
     }
 
+    function triggerShake(elId) {
+      const el = document.getElementById(elId);
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+    }
+
     function showApp() {
-      document.getElementById("lockScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("lockShell").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
     }
 
     function lockGateway() {
       activePin = "";
       try { localStorage.removeItem("kova_access_pin"); } catch {}
       document.getElementById("pinInput").value = "";
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("lockShell").classList.remove("hidden");
     }
 
     async function verifyPinWithServer(pin) {
@@ -281,12 +880,13 @@
       if (!pin) {
         box.className = "result err";
         box.textContent = "Masukkan kunci akses terlebih dahulu.";
+        triggerShake("lockShell");
         return;
       }
 
       const btn = document.getElementById("btnUnlock");
       btn.disabled = true;
-      btn.textContent = "Memeriksa...";
+      btn.innerHTML = `<span class="spinner"></span><span>Memverifikasi Kunci...</span>`;
       box.className = "result";
 
       try {
@@ -305,43 +905,72 @@
           showApp();
         } else {
           box.className = "result err";
-          box.textContent = data.message || "Kunci akses salah!";
+          box.textContent = data.message || "Kunci akses ditolak!";
+          triggerShake("lockShell");
         }
       } catch (e) {
         box.className = "result err";
         box.textContent = "Gagal menghubungi server: " + e.message;
+        triggerShake("lockShell");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Buka Akses";
+        btn.innerHTML = `<span>Buka Gerbang KovaStore</span>`;
       }
     }
 
-    function switchTab(mode, el) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    function switchTab(mode, index) {
+      document.getElementById("tabGlider").style.transform = `translateX(${index * 100}%)`;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      el.classList.add("active");
+
+      if (mode === "send") {
+        document.getElementById("tabBtnSend").classList.add("active");
+      } else {
+        document.getElementById("tabBtnVerify").classList.add("active");
+      }
       document.getElementById("panel-" + mode).classList.add("active");
+
       const box = document.getElementById("resultBox");
       box.className = "result";
       box.textContent = "";
     }
 
+    function clearField(id) {
+      document.getElementById(id).value = "";
+      document.getElementById(id).focus();
+    }
+
+    async function pasteMagicLink() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById("linkInput").value = text.trim();
+        }
+      } catch {
+        document.getElementById("linkInput").focus();
+        showResult(false, "Izin clipboard diblokir browser—silakan tahan kotak link lalu pilih Tempel.");
+      }
+    }
+
     function showResult(isOk, msg) {
       const box = document.getElementById("resultBox");
       box.className = "result " + (isOk ? "ok" : "err");
-      box.textContent = msg;
+      box.textContent = (isOk ? "✓ " : "✕ ") + msg;
     }
 
     async function sendMagicLink() {
       const email = document.getElementById("emailInput").value.trim();
-      if (!email) return showResult(false, "Masukkan alamat email terlebih dahulu.");
+      if (!email) {
+        triggerShake("appShell");
+        return showResult(false, "Masukkan alamat email terlebih dahulu.");
+      }
 
       document.getElementById("verifyEmailInput").value = email;
       try { localStorage.setItem("kova_last_email", email); } catch {}
 
       const btn = document.getElementById("btnSend");
       btn.disabled = true;
-      btn.textContent = "Memproses...";
+      btn.innerHTML = `<span class="spinner"></span><span>Mengirim Magic Link...</span>`;
 
       try {
         const res = await fetch("/api/amprem/send-link", {
@@ -360,21 +989,27 @@
         showResult(false, "Gagal menghubungi API: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Kirim Magic Link";
+        btn.innerHTML = `<span>Kirim Magic Link</span>`;
       }
     }
 
     async function verifyMagicLink() {
       const email = document.getElementById("verifyEmailInput").value.trim();
       const link = document.getElementById("linkInput").value.trim();
-      if (!email) return showResult(false, "Masukkan alamat email terlebih dahulu.");
-      if (!link) return showResult(false, "Tempel tautan magic link terlebih dahulu.");
+      if (!email) {
+        triggerShake("appShell");
+        return showResult(false, "Masukkan alamat email terlebih dahulu.");
+      }
+      if (!link) {
+        triggerShake("appShell");
+        return showResult(false, "Tempel tautan magic link terlebih dahulu.");
+      }
 
       try { localStorage.setItem("kova_last_email", email); } catch {}
 
       const btn = document.getElementById("btnVerify");
       btn.disabled = true;
-      btn.textContent = "Memverifikasi...";
+      btn.innerHTML = `<span class="spinner"></span><span>Memverifikasi Akun...</span>`;
 
       try {
         const res = await fetch("/api/amprem/verify-link", {
@@ -393,7 +1028,7 @@
         showResult(false, "Gagal menghubungi API: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Verifikasi & Aktifkan";
+        btn.innerHTML = `<span>Verifikasi & Aktifkan</span>`;
       }
     }
   </script>
