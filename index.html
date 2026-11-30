@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KovaStore — AM Premium Portal</title>
+  <title>KovaStore — Private Gateway</title>
   <style>
     :root {
       --bg: #090d16;
@@ -13,8 +13,6 @@
       --primary-hover: #0284c7;
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --success: #10b981;
-      --error: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -35,17 +33,32 @@
       padding: 24px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
     }
-    .header { text-align: center; margin-bottom: 20px; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
     .badge {
       display: inline-block;
       background: rgba(56, 189, 248, 0.12);
       color: var(--primary);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      letter-spacing: 0.4px;
     }
+    .lock-btn {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .header { text-align: center; margin-bottom: 20px; }
     h1 { font-size: 20px; font-weight: 700; }
     .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .tabs {
@@ -72,6 +85,20 @@
     .panel { display: none; }
     .panel.active { display: block; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .input-wrap { position: relative; margin-bottom: 14px; }
+    .input-wrap input { margin-bottom: 0; padding-right: 54px; }
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     input, textarea {
       width: 100%;
       background: #0b1120;
@@ -127,12 +154,34 @@
       border-top: 1px solid var(--border);
       padding-top: 14px;
     }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="lockScreen">
     <div class="header">
+      <span class="badge" style="margin-bottom: 10px;">PRIVATE ACCESS</span>
+      <h1>KovaStore Lock</h1>
+      <p class="sub">Masukkan kunci akses pribadi untuk membuka generator</p>
+    </div>
+
+    <label for="pinInput">Kunci Akses (Secret Key)</label>
+    <div class="input-wrap">
+      <input type="password" id="pinInput" placeholder="Masukkan kunci rahasia..." onkeydown="if(event.key==='Enter') unlockGateway()" />
+      <button type="button" class="toggle-pass" onclick="togglePin()">Lihat</button>
+    </div>
+    <button class="submit-btn" id="btnUnlock" onclick="unlockGateway()">Buka Akses</button>
+    <div id="lockResult" class="result"></div>
+    <div class="footer">Restricted to Owner Only</div>
+  </div>
+
+  <div class="container hidden" id="appScreen">
+    <div class="top-bar">
       <span class="badge">KOVASTORE GATEWAY</span>
+      <button type="button" class="lock-btn" onclick="lockGateway()">Kunci Web</button>
+    </div>
+
+    <div class="header">
       <h1>AM Premium Generator</h1>
       <p class="sub">Kirim & verifikasi magic link langsung lewat server pribadi</p>
     </div>
@@ -158,19 +207,114 @@
 
     <div id="resultBox" class="result"></div>
 
-    <div class="footer">Powered by KovaStore API</div>
+    <div class="footer">Powered by KovaStore Private API</div>
   </div>
 
   <script>
-    window.addEventListener("DOMContentLoaded", () => {
+    let activePin = "";
+
+    window.addEventListener("DOMContentLoaded", async () => {
       try {
         const savedEmail = localStorage.getItem("kova_last_email");
         if (savedEmail) {
           document.getElementById("emailInput").value = savedEmail;
           document.getElementById("verifyEmailInput").value = savedEmail;
         }
+        const savedPin = localStorage.getItem("kova_access_pin");
+        if (savedPin) {
+          const ok = await verifyPinWithServer(savedPin);
+          if (ok) {
+            activePin = savedPin;
+            showApp();
+          } else {
+            localStorage.removeItem("kova_access_pin");
+          }
+        }
       } catch {}
     });
+
+    function togglePin() {
+      const inp = document.getElementById("pinInput");
+      const btn = document.querySelector(".toggle-pass");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "Sembunyi";
+      } else {
+        inp.type = "password";
+        btn.textContent = "Lihat";
+      }
+    }
+
+    function showApp() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+    }
+
+    function lockGateway() {
+      activePin = "";
+      try { localStorage.removeItem("kova_access_pin"); } catch {}
+      document.getElementById("pinInput").value = "";
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+    }
+
+    async function verifyPinWithServer(pin) {
+      try {
+        const res = await fetch("/api/amprem/auth", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-kova-key": pin
+          },
+          body: "{}"
+        });
+        const data = await res.json();
+        return res.ok && data.ok === true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function unlockGateway() {
+      const pin = document.getElementById("pinInput").value.trim();
+      const box = document.getElementById("lockResult");
+      if (!pin) {
+        box.className = "result err";
+        box.textContent = "Masukkan kunci akses terlebih dahulu.";
+        return;
+      }
+
+      const btn = document.getElementById("btnUnlock");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+      box.className = "result";
+
+      try {
+        const res = await fetch("/api/amprem/auth", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-kova-key": pin
+          },
+          body: "{}"
+        });
+        const data = await res.json();
+        if (res.ok && data.ok === true) {
+          activePin = pin;
+          try { localStorage.setItem("kova_access_pin", pin); } catch {}
+          showApp();
+        } else {
+          box.className = "result err";
+          box.textContent = data.message || "Kunci akses salah!";
+        }
+      } catch (e) {
+        box.className = "result err";
+        box.textContent = "Gagal menghubungi server: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Buka Akses";
+      }
+    }
 
     function switchTab(mode, el) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -202,9 +346,13 @@
       try {
         const res = await fetch("/api/amprem/send-link", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-kova-key": activePin
+          },
           body: JSON.stringify({ email })
         });
+        if (res.status === 401) return lockGateway();
         const data = await res.json();
         const isOk = res.ok && data.ok !== false && data.success !== false;
         showResult(isOk, data.message || data.error || JSON.stringify(data));
@@ -231,9 +379,13 @@
       try {
         const res = await fetch("/api/amprem/verify-link", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-kova-key": activePin
+          },
           body: JSON.stringify({ email, magicLink: link, link, url: link })
         });
+        if (res.status === 401) return lockGateway();
         const data = await res.json();
         const isOk = res.ok && data.ok !== false && data.success !== false;
         showResult(isOk, data.message || data.error || JSON.stringify(data));
