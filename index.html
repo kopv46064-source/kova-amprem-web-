@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KovaStore — AM Premium Portal</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --border: #1f2937;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #0f172a, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .header { text-align: center; margin-bottom: 20px; }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 20px; font-weight: 700; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0b1120;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab.active { background: var(--primary); color: #090d16; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    button.submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #090d16;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button.submit-btn:hover { background: var(--primary-hover); color: #fff; }
+    button.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+      word-break: break-word;
+    }
+    .result.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .result.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">KOVASTORE GATEWAY</span>
+      <h1>AM Premium Generator</h1>
+      <p class="sub">Kirim & verifikasi magic link langsung lewat server pribadi</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('send', this)">1. Kirim Link</button>
+      <button class="tab" onclick="switchTab('verify', this)">2. Verifikasi Link</button>
+    </div>
+
+    <div id="panel-send" class="panel active">
+      <label for="emailInput">Alamat Email Target</label>
+      <input type="email" id="emailInput" placeholder="contoh@gmail.com" autocomplete="off" />
+      <button class="submit-btn" id="btnSend" onclick="sendMagicLink()">Kirim Magic Link</button>
+    </div>
+
+    <div id="panel-verify" class="panel">
+      <label for="linkInput">Tempel Magic Link dari Email</label>
+      <textarea id="linkInput" rows="3" placeholder="https://..."></textarea>
+      <button class="submit-btn" id="btnVerify" onclick="verifyMagicLink()">Verifikasi & Aktifkan</button>
+    </div>
+
+    <div id="resultBox" class="result"></div>
+
+    <div class="footer">Powered by KovaStore API</div>
+  </div>
+
+  <script>
+    function switchTab(mode, el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("panel-" + mode).classList.add("active");
+      const box = document.getElementById("resultBox");
+      box.className = "result";
+      box.textContent = "";
+    }
+
+    function showResult(isOk, msg) {
+      const box = document.getElementById("resultBox");
+      box.className = "result " + (isOk ? "ok" : "err");
+      box.textContent = msg;
+    }
+
+    async function sendMagicLink() {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) return showResult(false, "Masukkan alamat email terlebih dahulu.");
+
+      const btn = document.getElementById("btnSend");
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      try {
+        const res = await fetch("/api/amprem/send-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        showResult(res.ok && data.ok !== false, data.message || JSON.stringify(data));
+      } catch (e) {
+        showResult(false, "Gagal menghubungi API: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Magic Link";
+      }
+    }
+
+    async function verifyMagicLink() {
+      const link = document.getElementById("linkInput").value.trim();
+      if (!link) return showResult(false, "Tempel tautan magic link terlebih dahulu.");
+
+      const btn = document.getElementById("btnVerify");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        const res = await fetch("/api/amprem/verify-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ link, url: link })
+        });
+        const data = await res.json();
+        showResult(res.ok && data.ok !== false, data.message || JSON.stringify(data));
+      } catch (e) {
+        showResult(false, "Gagal menghubungi API: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verifikasi & Aktifkan";
+      }
+    }
+  </script>
+</body>
+</html>
